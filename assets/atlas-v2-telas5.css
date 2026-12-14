@@ -109,6 +109,7 @@
 .tl-lista{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
 .tl-lista li{position:relative;padding-left:18px;font-size:13.5px;line-height:1.5;color:var(--ink-2)}
 .tl-lista li::before{content:"";position:absolute;left:2px;top:7px;width:7px;height:7px;border-radius:2px;background:var(--c)}
+.tl-mais{display:inline-block;margin-top:10px;font-size:13.5px;font-weight:500;color:var(--blue,#2563EB);text-decoration:underline;text-underline-offset:3px}
 .tldr-alerta{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;padding:16px 22px;border-top:1px solid var(--line);background:var(--ambar-bg);--c:var(--ambar)}
 .tldr-alerta b{display:block;font:600 14px var(--f-sans);color:var(--ambar)}
 .tldr-alerta p{margin-top:3px;font-size:14px;line-height:1.55;color:var(--ink)}
