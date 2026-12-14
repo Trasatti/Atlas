@@ -173,9 +173,8 @@
     /* 2. Resumo executivo sem repetir valor e prazo */
     var temas = (c.dominios || []).map(function (x) { return A.dom(x); });
     var linhas = (K.linhas_tematicas && K.linhas_tematicas.length) ? K.linhas_tematicas : (c.linhas || []);
-    /* O resumo mostra até 8 linhas; as demais ficam na aba Objetivo e regras, e o aviso leva até ela */
-    var nMais = (K.linhas_tematicas || []).length - 8;
-    var maisLinhas = nMais > 0 ? '<a class="tl-mais" data-ir-regras href="#/radar/' + encodeURIComponent(c.id) + '?aba=objetivo">Mais ' + nMais + (nMais > 1 ? ' linhas' : ' linha') + ' em Objetivo e regras</a>' : '';
+    /* O resumo corta as listas longas; o aviso informa quantos itens faltam e leva à aba Objetivo e regras */
+    function mais(l, n, um, varios) { var k = (l || []).length - n; return k > 0 ? '<a class="tl-mais" data-ir-regras href="#/radar/' + encodeURIComponent(c.id) + '?aba=objetivo">Mais ' + k + ' ' + (k > 1 ? varios : um) + ' em Objetivo e regras</a>' : ''; }
     var q1 = corta(K.quem_pode || c.publico);
     function nrm(x) { return String(x || '').toLowerCase().replace(/[^a-z0-9à-ú]+/g, ' ').trim(); }
     var pubOrig = c.publico && K.quem_pode && nrm(c.publico) !== nrm(K.quem_pode) && nrm(K.quem_pode).indexOf(nrm(c.publico)) < 0 && nrm(c.publico).indexOf(nrm(K.quem_pode)) < 0 ? c.publico : '';
@@ -185,11 +184,11 @@
     var semLev = !c.cond;
     var html = '<section class="tldr" aria-label="Resumo executivo"><div class="tldr-cab"><div><p class="olho">Resumo executivo · o que você precisa saber</p><h2>Antes de escrever a proposta</h2></div><div class="tldr-selos"><span class="status ' + st.cls + '">' + esc(st.rot) + '</span></div></div><div class="tldr-grade">' +
       item('#2563EB', 'quem', 'Quem pode participar', esc(q1[0]), esc(q1[1]) + (pubOrig ? (q1[1] ? '<br>' : '') + 'Como o Atlas descreve: ' + esc(pubOrig) : '')) +
-      item('#7C3AED', 'tema', linhas.length ? 'Linhas temáticas e condições' : 'Temas e foco', '', '', linhas.length ? lista(linhas, 8) + maisLinhas : chips(temas)) +
-      item('#0891B2', 'financia', 'O que se pode pagar', '', (K.rubricas_financiaveis || []).length ? '' : (semLev ? 'Rubricas ainda não levantadas do edital.' : 'O edital não detalha as rubricas.'), lista(K.rubricas_financiaveis, 7)) +
+      item('#7C3AED', 'tema', linhas.length ? 'Linhas temáticas e condições' : 'Temas e foco', '', '', linhas.length ? lista(linhas, 8) + mais(K.linhas_tematicas, 8, 'linha', 'linhas') : chips(temas)) +
+      item('#0891B2', 'financia', 'O que se pode pagar', '', (K.rubricas_financiaveis || []).length ? '' : (semLev ? 'Rubricas ainda não levantadas do edital.' : 'O edital não detalha as rubricas.'), lista(K.rubricas_financiaveis, 7) + mais(K.rubricas_financiaveis, 7, 'item', 'itens')) +
       item('#0E7A4B', 'quanto', 'Valor por projeto e contrapartida', esc(valProj || corta(c.valor)[0] || ''), [K.contrapartida ? 'Contrapartida: ' + K.contrapartida : '', c.valor ? (valProj ? 'Como o edital descreve: ' + c.valor : corta(c.valor)[1]) : ''].filter(Boolean).map(esc).join('<br>')) +
       item('#D97706', 'prazo', 'Execução e próximas etapas', esc(exec.join(' · ')), prox ? 'Próxima etapa: <b>' + esc(prox.t) + '</b> em ' + esc(A.fdata(prox.d)) : (c.abertura ? 'Abriu em ' + esc(A.fdata(c.abertura)) : '')) +
-      ((K.rubricas_vedadas || []).length ? item('#B42318', 'fora', 'Não se paga', '', '', lista(K.rubricas_vedadas, 6)) : item('#64748b', 'fora', 'Quem opera', esc(c.agenciaNome || ''), esc(c.categoria || ''))) +
+      ((K.rubricas_vedadas || []).length ? item('#B42318', 'fora', 'Não se paga', '', '', lista(K.rubricas_vedadas, 6) + mais(K.rubricas_vedadas, 6, 'item vedado', 'itens vedados')) : item('#64748b', 'fora', 'Quem opera', esc(c.agenciaNome || ''), esc(c.categoria || ''))) +
       '</div>' + (K.observacoes ? '<div class="tldr-alerta"><span class="tl-ico">' + ICO.alerta + '</span><div><b>Regras que pesam</b><p>' + esc(K.observacoes) + '</p></div></div>' : '') +
       (c.cond ? '<p class="tldr-fonte">Levantado do edital oficial em ' + esc(A.fdata(K.lido_em || '')) + (K.fonte_lida && K.fonte_lida[0] ? ' · <a href="' + esc((String(K.fonte_lida[0]).match(/https?:\/\/\S+/) || [""])[0]) + '" target="_blank" rel="noopener">fonte lida ↗</a>' : '') + '. Confira no edital antes de submeter.</p>' : '') + '</section>';
     var div = document.createElement('div'); div.innerHTML = html;
@@ -257,8 +256,7 @@
       [].forEach.call(nav.querySelectorAll('[data-ca]'), function (x) { var on = x.getAttribute('data-ca') === k; x.classList.toggle('ativa', on); if (on) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
       if (rolar && nav.getBoundingClientRect().top < 0) window.scrollTo({top: nav.getBoundingClientRect().top + window.scrollY - 80});
     }
-    var irRegras = tldrEl.querySelector('[data-ir-regras]');
-    if (irRegras) irRegras.addEventListener('click', function (e) { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); nav.querySelector('[data-ca="objetivo"]').click(); });
+    [].forEach.call(tldrEl.querySelectorAll('[data-ir-regras]'), function (x) { x.addEventListener('click', function (e) { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); nav.querySelector('[data-ca="objetivo"]').click(); }); });
     nav.addEventListener('click', function (e) { var a = e.target.closest('[data-ca]'); if (!a) return; e.preventDefault(); var k = a.getAttribute('data-ca'); ativa(k, true); try { history.replaceState(null, '', base + (k === pecas[0][0] ? '' : '?aba=' + k)); } catch (er) {} });
     var m = /(?:^|&)aba=([^&]+)/.exec(q || ''); ativa(m ? decodeURIComponent(m[1]) : pecas[0][0], false);
   };
