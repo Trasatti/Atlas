@@ -218,3 +218,7 @@
 .hg-chk{max-width:640px;margin-left:auto;margin-right:auto;text-align:left}
 .hg-nav{justify-content:center}
 .op-base .status{max-width:100%;width:auto;white-space:normal;line-height:1.35;text-align:center;justify-content:center;overflow-wrap:anywhere}
+/* ficha: o valor do quadro usa a largura inteira e o selo longo quebra linha dentro da caixa */
+.hm-tile .hm-tv dd{margin:0}
+.hm-tile .hm-tv .tag{white-space:normal;max-width:100%;line-height:1.3}
+.hm-tile .hm-tv .tag i{flex:none}
