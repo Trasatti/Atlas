@@ -35,13 +35,14 @@
     D.instrumentos.forEach(function (i) { add('Instrumentos', (i.sigla && i.sigla !== i.nome ? i.sigla + ' · ' : '') + i.nome, (i.agenciaNome || '') + ' · ' + (i.tipo || ''), '#/instrumentos/' + encodeURIComponent(i.id), [i.agencia, (i.tags || []).join(' '), i.base].join(' '), 2); });
     IDX.dna.forEach(function (e) { add('Empresas (DNA)', e[1], (e[2] ? e[2] + ' · ' : '') + br(e[3]) + ' projeto' + (e[3] === 1 ? '' : 's'), '#/dna/' + encodeURIComponent(e[0]), '', e[3] > 20 ? 1 : 0); });
     D.icts.forEach(function (t) { add('ICTs', t.nome + (t.longo && t.longo !== t.nome ? ' · ' + t.longo : ''), t.categoria + ' · ' + (t.cidade ? t.cidade + ', ' : '') + t.uf, '#/icts/' + encodeURIComponent(t.id), (t.credenciamentos || []).join(' '), 1); });
-    D.ecossistema.forEach(function (e) { add('Inovação aberta', e.nome, e.promotor || '', e.url || '#/ecossistema', e.tipo, 0); });
-    (D.internacional.programas || []).forEach(function (x) { add('Internacional', x.nome_pt || x.programa, x.pais + ' · ' + x.orgao, '#/internacional/programas?q=' + encodeURIComponent(x.nome_pt || x.programa), x.programa, 0); });
-    (D.internacional.incentivos || []).forEach(function (x) { add('Internacional', x.nome_pt || x.nome_oficial, x.pais + ' · incentivo fiscal', '#/internacional/incentivos?q=' + encodeURIComponent(x.nome_pt || x.nome_oficial), x.nome_oficial, 0); });
+    D.ecossistema.forEach(function (e) { add('Inovação aberta', e.nome, e.promotor || '', window.AV2_PAG.eco(e.id), e.tipo, 0); });
+    (((D.compras || {}).ATLAS_COMPRAS || {}).itens || []).forEach(function (x) { add('Compras públicas', x.titulo, (x.orgao || '') + (x.encerramento ? ' · prazo ' + x.encerramento.split('-').reverse().join('/') : ''), window.AV2_PAG.compra(x.id), x.objeto, 0); });
+    (D.internacional.programas || []).forEach(function (x) { add('Internacional', x.nome_pt || x.programa, x.pais + ' · ' + x.orgao, window.AV2_PAG.intl(x), x.programa, 0); });
+    (D.internacional.incentivos || []).forEach(function (x) { add('Internacional', x.nome_pt || x.nome_oficial, x.pais + ' · incentivo fiscal', window.AV2_PAG.intl(x), x.nome_oficial, 0); });
     (D.dicionario || []).forEach(function (v) { add('Dicionário', v.termo, v.sigla || '', '#/glossario?q=' + encodeURIComponent(v.termo), '', 0); });
     BASE = B; return B;
   }
-  var ORDEM_G = ['Telas do Atlas', 'Financiadores', 'Chamadas', 'Instrumentos', 'Empresas (DNA)', 'ICTs', 'Inovação aberta', 'Internacional', 'Dicionário'];
+  var ORDEM_G = ['Telas do Atlas', 'Financiadores', 'Chamadas', 'Instrumentos', 'Empresas (DNA)', 'ICTs', 'Inovação aberta', 'Compras públicas', 'Internacional', 'Dicionário'];
   function busca(q) {
     var qs = sem(q).trim(); if (!qs) return [];
     var ts = qs.split(/\s+/);
@@ -192,8 +193,8 @@
     var aba = sub === 'programas' ? 'programas' : sub === 'incentivos' ? 'incentivos' : 'chamadas';
     var I = D.internacional, RP = I.radarPaises || {}, EP = I.ecoPaises || {};
     /* ---- itens das três listas ---- */
-    var prog = (I.programas || []).map(function (x) { return {k: 'programa', nome: x.nome_pt || x.programa, orig: x.programa, pais: x.pais, orgao: x.orgao, cat: x.tipo, nat: x.nat, valor: x.valor, quem: x.quem_pode, acesso: x.acesso_brasil, resumo: x.resumo_pt, url: x.url_oficial, doc: x.url_documento, enc: x.encerramento, setores: x.setores || [], mod: x.modalidade, trl: x.trl, ab: x.abertura}; });
-    var inc = (I.incentivos || []).map(function (x) { return {k: 'incentivo', nome: x.nome_pt || x.nome_oficial, orig: x.nome_oficial, pais: x.pais, regiao: x.regiao, orgao: x.orgao, cat: x.categoria, nat: x.nat, valor: x.beneficio, quem: x.quem_pode, acesso: x.acesso_brasil, resumo: x.resumo_pt, url: x.url_oficial, doc: x.url_documento, base: x.base_legal, vig: x.vigencia, como: x.como_acessar, setores: []}; });
+    var prog = (I.programas || []).map(function (x) { return {src: x, k: 'programa', nome: x.nome_pt || x.programa, orig: x.programa, pais: x.pais, orgao: x.orgao, cat: x.tipo, nat: x.nat, valor: x.valor, quem: x.quem_pode, acesso: x.acesso_brasil, resumo: x.resumo_pt, url: x.url_oficial, doc: x.url_documento, enc: x.encerramento, setores: x.setores || [], mod: x.modalidade, trl: x.trl, ab: x.abertura}; });
+    var inc = (I.incentivos || []).map(function (x) { return {src: x, k: 'incentivo', nome: x.nome_pt || x.nome_oficial, orig: x.nome_oficial, pais: x.pais, regiao: x.regiao, orgao: x.orgao, cat: x.categoria, nat: x.nat, valor: x.beneficio, quem: x.quem_pode, acesso: x.acesso_brasil, resumo: x.resumo_pt, url: x.url_oficial, doc: x.url_documento, base: x.base_legal, vig: x.vigencia, como: x.como_acessar, setores: []}; });
     var cham = [];
     D.chamadas.forEach(function (c) { if (RP[c.id] && A.estado(c).k !== 'enc') cham.push({k: 'radar', c: c, nome: c.titulo, paises: RP[c.id], ag: c.agenciaNome || '—', nat: c.nat, enc: c.encerramento, resumo: c.resumo, orig: 'Radar'}); });
     D.ecossistema.forEach(function (e) { if (e.abrangencia !== 'Internacional') return; if (e.prazoTipo === 'data' && e.encerramento && A.dias(e.encerramento) < 0) return; cham.push({k: 'eco', e: e, nome: e.nome, paises: EP[e.id] || ['Qualquer país'], ag: e.promotor || '—', nat: e.nat, enc: e.prazoTipo === 'data' ? e.encerramento : null, resumo: e.resumo, orig: 'Ecossistema'}); });
@@ -219,8 +220,8 @@
       return U.detalhes(A, l, x.url, 'Fonte oficial');
     }
     function cartaoPI(x) {
-      var d = x.enc ? A.dias(x.enc) : null, vm = /at[ée]\s+(\d{1,2}\/\d{1,2}\/\d{4}|\d{4})/.exec(String(x.vig || '')), st = x.k === 'incentivo' ? ['cont', vm ? 'Vigente até ' + vm[1] : 'Em vigor'] : !x.enc ? ['cont', 'Sem prazo publicado'] : d < 0 ? ['', 'Encerrado'] : d <= 15 ? ['urg', 'Fecha em ' + d + ' dia' + (d === 1 ? '' : 's')] : ['ab', 'Aberto até ' + data(x.enc)];
-      return '<article class="op entra"><div class="op-topo"><div><p class="op-sigla">' + esc(x.pais) + (x.regiao && x.regiao !== 'Nacional' ? ' · ' + esc(x.regiao) : '') + ' · ' + (x.k === 'programa' ? 'programa' : 'incentivo fiscal') + '</p><h3>' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.nome) + '</a>' : esc(x.nome)) + '</h3><p class="op-inst">' + esc(x.orgao || '') + '</p>' + (x.orig && x.orig !== x.nome ? '<p class="op-inst op-orig">' + esc(x.orig) + '</p>' : '') + '</div></div>' +
+      var d = x.enc ? A.dias(x.enc) : null, vm = /at[ée]\s+(\d{1,2}\/\d{1,2}\/\d{4}|\d{4})/.exec(String(x.vig || '')), st = x.k === 'incentivo' ? ['cont', vm ? 'Vigente até ' + vm[1] : 'Em vigor'] : !x.enc ? ['cont', 'Sem prazo publicado'] : d < 0 ? ['', 'Encerrado'] : d === 0 ? ['urg', 'Encerra hoje'] : d <= 15 ? ['urg', 'Fecha em ' + d + ' dia' + (d === 1 ? '' : 's')] : ['ab', 'Aberto até ' + data(x.enc)];
+      return '<article class="op entra"><div class="op-topo"><div><p class="op-sigla">' + esc(x.pais) + (x.regiao && x.regiao !== 'Nacional' ? ' · ' + esc(x.regiao) : '') + ' · ' + (x.k === 'programa' ? 'programa' : 'incentivo fiscal') + '</p><h3>' + '<a href="' + window.AV2_PAG.intl(x.src) + '">' + esc(x.nome) + '</a>' + '</h3><p class="op-inst">' + esc(x.orgao || '') + '</p>' + (x.orig && x.orig !== x.nome ? '<p class="op-inst op-orig">' + esc(x.orig) + '</p>' : '') + '</div></div>' +
         '<p class="op-txt">' + esc(x.resumo || '') + '</p>' +
         '<div class="op-linhas"><div class="op-linha"><span>Recurso</span><div class="tags">' + A.natTag(x.nat) + '</div></div>' + (x.valor ? '<div class="op-linha"><span>' + (x.k === 'programa' ? 'Valor' : 'Benefício') + '</span><div style="font-size:13px;color:var(--ink-2)">' + esc(U.primeiro(x.valor, 120)) + '</div></div>' : '') +
         '<div class="op-linha"><span>Para o Brasil</span><div style="font-size:13px;color:var(--ink-2)">' + esc(acesso(x.acesso)) + '</div></div></div>' + detalhes(x) +
@@ -229,7 +230,7 @@
     function cartaoEco(x) {
       var e = x.e, d = e.encerramento ? A.dias(e.encerramento) : null, ab = e.abertura ? A.dias(e.abertura) : null;
       var st = ab != null && ab > 0 ? ['cont', 'Abre em ' + data(e.abertura)] : e.prazoTipo !== 'data' || !e.encerramento ? ['cont', e.prazoTipo === 'fluxo-continuo' ? 'Fluxo contínuo' : 'Sem prazo definido'] : d < 0 ? ['', 'Encerrado'] : d === 0 ? ['urg', 'Fecha hoje'] : d <= 15 ? ['urg', 'Fecha em ' + d + ' dia' + (d === 1 ? '' : 's')] : ['ab', 'Aberto até ' + data(e.encerramento)];
-      return '<article class="op entra"><div class="op-topo"><div><p class="op-sigla">' + esc(ROT_ECO_I[e.tipo] || e.tipo) + ' · Inovação aberta</p><h3><a href="' + esc(e.url) + '" target="_blank" rel="noopener">' + esc(e.nome) + '</a></h3><p class="op-inst">' + esc(e.promotor || '') + '</p></div></div>' +
+      return '<article class="op entra"><div class="op-topo"><div><p class="op-sigla">' + esc(ROT_ECO_I[e.tipo] || e.tipo) + ' · Inovação aberta</p><h3><a href="' + window.AV2_PAG.eco(e.id) + '">' + esc(e.nome) + '</a></h3><p class="op-inst">' + esc(e.promotor || '') + '</p></div></div>' +
         '<p class="op-txt">' + esc(e.resumo || '') + '</p>' +
         '<div class="op-linhas"><div class="op-linha"><span>Recurso</span><div class="tags">' + A.natTag(e.nat) + '</div></div>' + (e.valor ? '<div class="op-linha"><span>Aporte</span><div style="font-size:13px;color:var(--ink-2)">' + esc(U.primeiro(e.valor, 100)) + '</div></div>' : '') + (e.publico ? '<div class="op-linha"><span>Para quem</span><div style="font-size:13px;color:var(--ink-2)">' + esc(U.primeiro(e.publico, 100)) + '</div></div>' : '') + '</div>' +
         (e.nota ? '<p class="op-nota">' + esc(e.nota) + '</p>' : '') +

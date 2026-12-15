@@ -829,7 +829,7 @@
     var oculto = i >= 6 ? ' hidden' : '';
     if (tipo === 'chamadas') { var st = estado(x); return '<a class="uf-item" href="#/radar/' + encodeURIComponent(x.id) + '"' + oculto + '><b>' + esc(x.titulo) + '</b><small>' + esc(x.agenciaNome) + (x.abrangencia === 'nacional' ? ' · nacional' : '') + (valorCurto(x) ? ' · ' + valorCurto(x) : '') + '</small><span class="status ' + st.cls + '">' + esc(st.rot) + '</span></a>'; }
     if (tipo === 'instrumentos') { var lk = (x.links || [])[0]; return '<a class="uf-item" href="' + (lk ? esc(lk.url) + '" target="_blank" rel="noopener' : '#/instrumentos') + '"' + oculto + '><b>' + esc(x.sigla && x.sigla !== x.nome ? x.sigla + ' · ' + x.nome : x.nome) + '</b><small>' + esc(x.tipo || '') + ' · ' + esc(x.agenciaNome || '') + (x.abrangencia === 'federal' ? ' · federal' : x.abrangencia === 'regional' ? ' · regional' : '') + '</small></a>'; }
-    if (tipo === 'eco') return '<a class="uf-item" href="' + esc(x.url || '#/ecossistema') + '" target="_blank" rel="noopener"' + oculto + '><b>' + esc(x.nome) + '</b><small>' + esc(x.promotor || x.tipo || '') + (x.encerramento ? ' · até ' + fdata(x.encerramento) : '') + '</small>' + (x.encerramento ? '' : '<span class="status cont">Contínuo</span>') + '</a>';
+    if (tipo === 'eco') return '<a class="uf-item" href="' + window.AV2_PAG.eco(x.id) + '"' + oculto + '><b>' + esc(x.nome) + '</b><small>' + esc(x.promotor || x.tipo || '') + (x.encerramento ? ' · até ' + fdata(x.encerramento) : '') + '</small>' + (x.encerramento ? '' : '<span class="status cont">Contínuo</span>') + '</a>';
     return '';
   }
   function secaoUF(id, titulo, tipo, lista, vazio) {

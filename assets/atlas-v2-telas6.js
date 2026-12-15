@@ -97,8 +97,8 @@
       if (c.status !== 'encerrada' && c.encerramento) L.push({id: c.id + '-fim', tipo: 'prazo', d: c.encerramento, t: 'Encerra: ' + c.titulo, sub: c.agenciaNome || '', uf: c.uf || '', href: '#/radar/' + encodeURIComponent(c.id), url: c.link});
       (c.cronograma || []).forEach(function (et, i) { var d = iso(et.data); if (!d) return; L.push({id: c.id + '-et' + i, tipo: 'etapa', d: d, fim: isoFim(et.data), t: et.etapa, sub: c.titulo, uf: c.uf || '', href: '#/radar/' + encodeURIComponent(c.id), url: c.link}); });
     });
-    D.ecossistema.forEach(function (e) { if (e.encerramento) L.push({id: e.id, tipo: 'eco', d: e.encerramento, t: 'Encerra: ' + e.nome, sub: e.promotor || '', uf: (e.ufs || [])[0] || '', url: e.url}); });
-    ((D.internacional || {}).programas || []).forEach(function (x, i) { if (x.encerramento) L.push({id: 'intl-' + i, tipo: 'intl', d: x.encerramento, t: 'Encerra: ' + (x.nome_pt || x.programa), sub: x.pais + ' · ' + x.orgao, uf: '', url: x.url_oficial}); });
+    D.ecossistema.forEach(function (e) { if (e.encerramento) L.push({id: e.id, tipo: 'eco', d: e.encerramento, t: 'Encerra: ' + e.nome, sub: e.promotor || '', uf: (e.ufs || [])[0] || '', href: window.AV2_PAG.eco(e.id), url: e.url}); });
+    ((D.internacional || {}).programas || []).forEach(function (x, i) { if (x.encerramento) L.push({id: 'intl-' + i, tipo: 'intl', d: x.encerramento, t: 'Encerra: ' + (x.nome_pt || x.programa), sub: x.pais + ' · ' + x.orgao, uf: '', href: window.AV2_PAG.intl(x), url: x.url_oficial}); });
     return L.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
   }
   function ics(lista, nome) {

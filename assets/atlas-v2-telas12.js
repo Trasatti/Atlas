@@ -421,8 +421,8 @@
     if (!resto.length) dl.remove();
     var ft = el.querySelector('.hm-fonte'); if (fonte) { ft.appendChild(fonte.cloneNode(true)); marcaExternos(ft); } else ft.remove();
     var rod = el.querySelector('.hm-rodape');
-    if (ext) { var a = document.createElement('a'); a.className = 'btn-azul'; a.href = ext; a.target = '_blank'; a.rel = 'noopener'; a.textContent = extRot + ' ↗'; rod.appendChild(a); }
-    if (pagina) { var p = document.createElement('a'); p.className = ext ? 'btn-linha' : 'btn-azul'; p.href = pagina; p.setAttribute('data-hm-pagina', ''); p.textContent = 'Ver página completa →'; rod.appendChild(p); }
+    if (pagina) { var p = document.createElement('a'); p.className = 'btn-azul'; p.href = pagina; p.setAttribute('data-hm-pagina', ''); p.textContent = 'Ver página completa →'; rod.appendChild(p); }
+    if (ext) { var a = document.createElement('a'); a.className = pagina ? 'btn-linha' : 'btn-azul'; a.href = ext; a.target = '_blank'; a.rel = 'noopener'; a.textContent = extRot + ' ↗'; rod.appendChild(a); }
     var fec = document.createElement('button'); fec.type = 'button'; fec.className = 'btn-txt hm-fecha2'; fec.setAttribute('data-hm-fecha', ''); fec.textContent = 'Fechar'; rod.appendChild(fec);
     return el;
   }
