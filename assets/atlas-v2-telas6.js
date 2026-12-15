@@ -126,7 +126,7 @@
         '<select class="f-sel" data-per><option value="mes">Só o mês do calendário</option><option value="30">Próximos 30 dias</option><option value="futuro">Tudo daqui para frente</option><option value="tudo">Tudo, inclusive passado</option></select>' +
         '<select class="f-sel" data-auf><option value="">Todas as UFs</option>' + A.UFS.map(function (u) { return '<option value="' + u + '">' + u + '</option>'; }).join('') + '</select>' +
         '<select class="f-sel" data-afo><option value="">Qualquer formato de evento</option><option value="presencial">Presencial</option><option value="online">On-line</option><option value="hibrido">Híbrido</option></select></div>' +
-        '<div data-lista></div></div></div>';
+        '<div data-lista class="ag-caixa"></div></div></div>';
     U.ativaCampos(A, box);
     function filtrados() {
       var qs = sem(st.q).trim().split(/\s+/).filter(Boolean), ini = new Date(ano, mes, 1), fim = new Date(ano, mes + 1, 0);
@@ -160,7 +160,7 @@
       var l = filtrados(), nm = Object.keys(st.marcados).length;
       box.querySelector('[data-nm]').textContent = nm;
       box.querySelector('[data-ltit]').textContent = br(l.length) + (l.length === 1 ? ' data' : ' datas') + (st.periodo === 'mes' ? ' em ' + MESES[mes] : '');
-      box.querySelector('[data-lista]').innerHTML = l.length ? '<table class="tabela"><thead><tr><th style="width:34px"></th><th>Data</th><th>O quê</th><th>Tipo</th><th>Onde ou quem</th><th>Calendário</th></tr></thead><tbody>' + l.slice(0, 300).map(function (x) {
+      box.querySelector('[data-lista]').innerHTML = l.length ? '<table class="tabela tab-agenda"><thead><tr><th style="width:34px"></th><th>Data</th><th>O quê</th><th>Tipo</th><th>Onde ou quem</th><th>Calendário</th></tr></thead><tbody>' + l.slice(0, 300).map(function (x) {
         var link = x.href ? '<a href="' + esc(x.href) + '">' + esc(x.t) + '</a>' : x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.t) + ' ↗</a>' : esc(x.t);
         return '<tr><td><input type="checkbox" data-mk="' + esc(x.id) + '"' + (st.marcados[x.id] ? ' checked' : '') + ' aria-label="Marcar para o calendário" style="accent-color:var(--azul);width:16px;height:16px"></td><td style="white-space:nowrap">' + A.fdata(x.d) + (x.fim ? '<br><small>até ' + A.fdata(x.fim) + '</small>' : '') + '</td><td>' + link + (x.custo ? '<br><small>' + esc(x.custo) + '</small>' : '') + (x.publico ? '<br><small>Público: ' + esc(x.publico) + '</small>' : '') + (x.verificadoEm ? '<br><small class="ag-conf">Data conferida em ' + A.fdata(x.verificadoEm) + (x.fonteData ? ' · <a href="' + esc(x.fonteData) + '" target="_blank" rel="noopener">fonte da data ↗</a>' : '') + '</small>' : '') + '</td><td><span class="selo-t" style="background:color-mix(in srgb,' + TIPOS[x.tipo][1] + ' 14%,transparent);color:var(--ink)">' + TIPOS[x.tipo][0].replace(/ de chamadas| de inovação/, '') + '</span></td><td><small>' + esc(x.sub) + '</small></td><td><button type="button" class="btn-txt" style="font-size:13px;white-space:nowrap" data-ics1="' + esc(x.id) + '" title="Baixa só esta data (.ics)">+ .ics</button></td></tr>';
       }).join('') + '</tbody></table>' + (l.length > 300 ? '<p class="nota-base">Mostrando 300 de ' + br(l.length) + '. Refine os filtros.</p>' : '') + '<p class="nota-base">Só entram eventos com data confirmada na fonte do organizador; cada linha mostra quando a data foi conferida e a fonte. Confirme sempre no site oficial antes de se programar.</p>' : '<p class="txt">Nenhuma data com esses filtros.</p>';
