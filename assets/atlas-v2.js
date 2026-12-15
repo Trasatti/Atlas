@@ -6,6 +6,8 @@
   root.classList.add('anim');
   /* "Hoje" é a data real de quem abre o Atlas (nunca anterior à data dos dados): prazos e selos andam sozinhos. */
   (function () { var n = new Date(), iso = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); D.dataDados = D.hoje; if (iso > D.hoje) D.hoje = iso; })();
+  /* A data dos dados é a da conferência mais recente registrada na base, não um valor fixo. */
+  (D.ecossistema || []).forEach(function (x) { var v = x.verificadoEm || ''; if (/^\d{4}-\d\d-\d\d$/.test(v) && v > D.geradoEm && v <= D.hoje) D.geradoEm = v; });
   var HOJE = new Date(D.hoje + 'T12:00:00');
   /* Chamada com encerramento já passado vira encerrada em todas as telas, mesmo antes da próxima atualização da base. */
   D.chamadas.forEach(function (c) { if (c.status === 'aberta' && c.encerramento && c.encerramento < D.hoje) { c.status = 'encerrada'; c.encerradaAuto = true; } });

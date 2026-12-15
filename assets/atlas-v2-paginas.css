@@ -8,3 +8,13 @@
 .pg .cham-painel>.bloco{margin-top:18px}
 /* valores monetários da prévia não quebram no meio do número */
 .hm-tile .hm-tv.grande,.hm-tile .hm-tv.grande .op-valor{overflow-wrap:normal;word-break:normal}
+.pg .pg-etapas li{grid-template-columns:190px minmax(0,1fr)}
+.pg .tldr-alerta p+p{margin-top:8px}
+@media (max-width:700px){.pg .pg-etapas li{grid-template-columns:minmax(0,1fr);gap:2px}}
+.pg .reg-l{--c:#2563eb}
+.pg .reg-l .tl-lista{margin:0;padding:0}
+@media (min-width:1101px){
+.pg .tldr-grade:has(>.tl-item:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.pg .tldr-grade:has(>.tl-item:nth-child(4):last-child)>.tl-item:nth-child(3){border-right:1px solid var(--line)}
+.pg .tldr-grade:has(>.tl-item:nth-child(4):last-child)>.tl-item:nth-child(2){border-right:0}
+}

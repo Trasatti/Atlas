@@ -66,14 +66,35 @@
   }
   function tabela(l) { l = l.filter(function (r) { return r[1]; }); return l.length ? '<div class="bloco regras-ed"><h4>Regras e condições</h4>' + l.map(function (r) { return '<div class="reg-l"><span>' + esc(r[0]) + '</span><div><p>' + esc(r[1]) + '</p></div></div>'; }).join('') + '</div>' : ''; }
 
+  /* ---------- conteúdo aprofundado, lido na fonte oficial (assets/atlas-v2-paginas-dados.js) ---------- */
+  var APR = window.ATLAS2_PAG || {};
+  function ul(l) { return '<ul class="tl-lista">' + l.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; }
+  function reg(rot, v) { return v && v.length ? '<div class="reg-l"><span>' + esc(rot) + '</span><div>' + (Array.isArray(v) ? ul(v) : '<p>' + esc(v) + '</p>') + '</div></div>' : ''; }
+  function aprofunda(p, a) {
+    if (!a) return p;
+    var esc1 = reg('Escopo da solução', a.escopo) + reg('Resultados esperados', a.resultados) + reg('Já testado ou em desenvolvimento', a.testado);
+    p.escopo = (a.problema ? '<div class="bloco objetivo-lead"><h4>Problema a resolver</h4><p>' + esc(a.problema) + '</p></div>' : '') + (esc1 ? '<div class="bloco regras-ed"><h4>Escopo técnico</h4>' + esc1 + '</div>' : '');
+    var falta = [['requisitos', 'requisitos da proposta'], ['criterios', 'critérios de seleção'], ['financeiro', 'condições financeiras'], ['pi', 'propriedade intelectual']].filter(function (c) { return !a[c[0]] || !a[c[0]].length; }).map(function (c) { return c[1]; });
+    var rg = reg('Requisitos', a.requisitos) + reg('Critérios de seleção', a.criterios) + reg('Condições financeiras', a.financeiro) + reg('Propriedade intelectual', a.pi);
+    p.regras = rg ? '<div class="bloco regras-ed"><h4>Regras e condições</h4>' + rg + (falta.length ? '<p class="tldr-fonte" style="padding:12px 0 0;border:0">Sem informação pública localizada sobre: ' + esc(falta.join(', ')) + '.</p>' : '') + '</div>' : '';
+    if (a.etapas && a.etapas.length) p.crono = '<div class="bloco"><h4>Etapas</h4><ol class="crono pg-etapas">' + a.etapas.map(function (e) { return '<li><b>' + esc(e.quando || 'Data não informada') + '</b><span>' + esc(e.etapa) + '</span></li>'; }).join('') + '</ol></div>';
+    p.docs = p.docs.filter(Boolean); p.docs.splice.apply(p.docs, [1, 0].concat((a.docs || []).filter(function (d) { return https(d.url) !== https(p.url); }).map(function (d) { return doc(d.rotulo, d.url); })));
+    p.alertas = a.alertas || [];
+    if (a.sem_nota) p.nota = '';
+    if (a.escopo && a.escopo.length) { var n = a.escopo.length - 3; p.itens.splice(1, 0, item('regra', 'O que a solução deve entregar', '', ul(a.escopo.slice(0, 3)) + (n > 0 ? '<a class="tl-mais" data-ca="escopo" href="' + p.rota + '?aba=escopo">Mais ' + n + (n > 1 ? ' itens' : ' item') + ' em Escopo técnico</a>' : ''))); }
+    if (a.lido_em) p.conferido = a.lido_em.split('-').reverse().join('/');
+    return p;
+  }
+
   /* ---------- montagem comum ---------- */
   var ultLista = {}, volta = null;
   function pagina(A, box, base, id, q, p) {
-    var rota = '#/' + base + '/' + encodeURIComponent(id), url = https(p.url);
+    var rota = '#/' + base + '/' + encodeURIComponent(id), url = https(p.url); p.rota = rota; p = aprofunda(p, APR[id]);
     var abas = [['resumo', 'Resumo executivo', '<section class="tldr" aria-label="Resumo executivo"><div class="tldr-cab"><div><p class="olho">Resumo executivo</p><h2>' + esc(p.chamada) + '</h2></div><div class="tldr-selos"><span class="status ' + p.st.cls + '">' + esc(p.st.rot) + '</span></div></div>' +
       (p.objetivo ? '<div class="pg-obj"><p>' + esc(p.objetivo) + '</p></div>' : '') + '<div class="tldr-grade">' + p.itens.join('') + '</div>' +
-      (p.nota ? '<div class="tldr-alerta"><span class="tl-ico">' + ICO.alerta + '</span><div><b>Pontos de atenção</b><p>' + esc(p.nota) + '</p></div></div>' : '') +
+      (p.nota || (p.alertas || []).length ? '<div class="tldr-alerta"><span class="tl-ico">' + ICO.alerta + '</span><div><b>Pontos de atenção</b>' + [p.nota].concat(p.alertas || []).filter(Boolean).map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + '</div></div>' : '') +
       '<p class="tldr-fonte">' + (p.conferido ? 'Conferido na fonte oficial em ' + esc(p.conferido) + '. ' : '') + esc(p.aviso) + '</p></section>']];
+    if (p.escopo) abas.push(['escopo', 'Escopo técnico', p.escopo]);
     if (p.regras) abas.push(['regras', 'Regras e condições', p.regras]);
     abas.push(['fonte', p.crono ? 'Cronograma e documentos' : 'Documentos e fonte', p.crono + '<section class="acesso-edital"><div class="secao-tit"><h2 class="tit-md">Documentos e canais oficiais</h2></div><div class="acesso-grade">' + p.docs.join('') + '</div></section>']);
     if (p.rel) abas.push(['rel', 'Relacionados', p.rel]);
@@ -86,14 +107,14 @@
     function ativa(k) {
       if (!abas.some(function (a) { return a[0] === k; })) k = 'resumo';
       [].forEach.call(box.querySelectorAll('[data-painel]'), function (x) { x.hidden = x.getAttribute('data-painel') !== k; });
-      [].forEach.call(box.querySelectorAll('[data-ca]'), function (x) { var on = x.getAttribute('data-ca') === k; x.classList.toggle('ativa', on); if (on) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+      [].forEach.call(box.querySelectorAll('[data-ca]'), function (x) { if (x.classList.contains('tl-mais')) return; var on = x.getAttribute('data-ca') === k; x.classList.toggle('ativa', on); if (on) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
       return k;
     }
     var m = /(?:^|&)aba=([^&]+)/.exec(q || ''); ativa(m ? m[1] : 'resumo');
     box.oninput = box.onchange = box.onkeydown = null;
     box.onclick = function (e) {
       var a = e.target.closest('[data-ca]');
-      if (a) { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); var k = ativa(a.getAttribute('data-ca')); try { history.replaceState(null, '', rota + (k === 'resumo' ? '' : '?aba=' + k)); } catch (er) {} return; }
+      if (a) { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); var k = ativa(a.getAttribute('data-ca')); try { history.replaceState(null, '', rota + (k === 'resumo' ? '' : '?aba=' + k)); } catch (er) {} if (a.classList.contains('tl-mais')) { var nv = box.querySelector('.cham-abas'); window.scrollTo(0, nv.getBoundingClientRect().top + window.scrollY - 80); } return; }
       if (e.target.closest('[data-pg-ics]')) { A.baixaIcs([{id: id, d: p.ics, t: 'Prazo: ' + p.titulo, desc: p.quem + (url ? ' · ' + url : ''), url: url}], 'atlas-' + id.slice(0, 40)); return; }
       var b = e.target.closest('[data-pg-link]');
       if (b) {
@@ -119,9 +140,9 @@
     var ch = A.ABERTAS.filter(mesmoDom).slice(0, 4);
     function l(x) { return linha(PAG.eco(x.id), x.nome, x.promotor || '', stEco(A, x)); }
     var onde = e.abrangencia ? (D.ufNomes[e.abrangencia] || e.abrangencia) : (e.ufs || []).length ? e.ufs.join(', ') : 'Não informada';
-    var ap = {sim: 'Há aporte financeiro', nao: 'Sem aporte financeiro', 'empresa-paga': 'A empresa paga para participar'}[e.aporte] || 'Aporte sem confirmação na fonte';
+    var ap = {sim: 'Há aporte financeiro', nao: 'Sem aporte financeiro', 'empresa-paga': 'A empresa paga para participar'}[e.aporte] || 'Aporte sem confirmação na fonte', lido = (APR[e.id] || {}).recurso; if (lido) ap = lido;
     pagina(A, box, 'ecossistema', e.id, q, {
-      url: e.url, titulo: e.nome, olho: ROT_ECO[e.tipo] || e.tipo, quem: e.promotor || '', migalha: ROT_ECO[e.tipo] || e.tipo, st: st, tags: A.natTag(e.nat),
+      url: e.url, titulo: e.nome, olho: ROT_ECO[e.tipo] || e.tipo, quem: e.promotor || '', migalha: ROT_ECO[e.tipo] || e.tipo, st: st, tags: lido ? '' : A.natTag(e.nat),
       chamada: aneel ? 'Porta de entrada para projetos de P&D&I' : e.tipo === 'desafio' ? 'O desafio e as condições de participação' : 'A oportunidade e as condições de participação', objetivo: e.resumo,
       fatos: [fato('Prazo', comData ? A.fdata(e.encerramento) : st.rot, comData && !st.longo ? st.rot : '', st.cls === 'urg'), fato(aneel ? 'Histórico na ANEEL' : 'Valor', e.valor || 'Não informado'), fato('Abrangência', onde)],
       itens: [item('quem', 'Quem pode participar', e.publico || 'Não informado'), item('tema', 'Domínios tecnológicos', '', chips((e.dominios || []).map(function (k) { return A.dom(k); }))), item('quanto', 'Recurso', ap)].concat(cpsi ? [item('regra', 'Forma de contratação', 'Contrato Público para Solução Inovadora (CPSI)')] : []),
